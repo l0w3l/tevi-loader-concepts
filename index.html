@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerraViallusion — Loader Concepts</title>
+<style>
+html,body{margin:0;padding:0;background:#141a34;color:#beb8e0;font-family:'Segoe UI',system-ui,sans-serif;}
+body{min-height:100vh;background:
+ radial-gradient(ellipse 60% 32% at 50% 0%,rgba(252,137,18,.14),transparent 70%),
+ linear-gradient(160deg,#1c2444,#212250 35%,#2c255b 65%,#3b2965 85%,#4d2e70);padding:36px 26px 60px;box-sizing:border-box;}
+header{max-width:1800px;margin:0 auto 30px;text-align:center;}
+.kicker{font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:#f7b23b;}
+h1{margin:10px 0 8px;font-size:clamp(26px,3.4vw,46px);line-height:1.05;color:#beb8e0;letter-spacing:.01em;}
+.sub{color:rgba(190,184,224,.78);font-size:clamp(14px,1.4vw,18px);}
+.grid{max-width:1800px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 20px;}
+.card{min-width:0;}
+.frame{display:block;position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;border:2px solid rgba(247,178,59,.38);box-shadow:0 0 22px rgba(252,137,18,.12),0 16px 32px rgba(8,12,28,.55);background:#1c2444;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;}
+.frame:hover{transform:translateY(-5px);border-color:rgba(247,178,59,.85);box-shadow:0 0 30px rgba(252,137,18,.28),0 20px 40px rgba(8,12,28,.65);}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;display:block;}
+.cap{padding:12px 4px 0;text-align:center;line-height:1.25;}
+.cap b{display:inline-block;color:#f7b23b;font-size:15px;letter-spacing:.08em;margin-right:6px;}
+.cap span{font-size:15px;color:#beb8e0;}
+.cap small{display:block;margin-top:3px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(190,184,224,.5);}
+.actions{margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn{display:inline-block;padding:11px 24px;border-radius:999px;border:2px solid rgba(247,178,59,.6);background:rgba(28,36,68,.5);color:#f7b23b;text-decoration:none;font-size:14px;letter-spacing:.06em;box-shadow:0 0 22px rgba(252,137,18,.16);transition:background .2s ease,box-shadow .2s ease;}
+.btn:hover{background:rgba(252,137,18,.16);box-shadow:0 0 26px rgba(252,137,18,.35);}
+.btn.ghost{border-color:rgba(190,184,224,.35);color:#beb8e0;}
+footer{max-width:1800px;margin:34px auto 0;text-align:center;color:rgba(190,184,224,.5);font-size:12px;letter-spacing:.22em;text-transform:uppercase;}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;} body{padding:24px 12px 40px;}}
+@media (max-width:420px){.grid{grid-template-columns:1fr;}}
+</style></head>
+<body>
+<header><div class="kicker">TerraViallusion</div><h1>10 LOADER CONCEPTS</h1><div class="sub">Живая галерея · клик по карточке открывает лоадер на весь экран</div>
+<div class="actions"><a class="btn" href="loaders-demo.mp4" target="_blank" rel="noopener">▶ Смотреть демо-видео (MP4)</a><a class="btn ghost" href="concepts/" target="_blank" rel="noopener">Концепт-арты</a></div></header>
+<section class="grid">
+<article class="card">
+  <a class="frame" href="variations/loader-01-liquid-orb.html" target="_blank" rel="noopener" aria-label="01 Жидкая сфера">
+    <iframe src="variations/loader-01-liquid-orb.html" title="01 Жидкая сфера"></iframe>
+  </a>
+  <div class="cap"><b>01</b><span>Жидкая сфера</span><small>Liquid Orb</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-02-orbital-terra.html" target="_blank" rel="noopener" aria-label="02 Орбитальная Terra">
+    <iframe src="variations/loader-02-orbital-terra.html" title="02 Орбитальная Terra"></iframe>
+  </a>
+  <div class="cap"><b>02</b><span>Орбитальная Terra</span><small>Orbital Terra</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-03-pixel-forge.html" target="_blank" rel="noopener" aria-label="03 Пиксельная кузница">
+    <iframe src="variations/loader-03-pixel-forge.html" title="03 Пиксельная кузница"></iframe>
+  </a>
+  <div class="cap"><b>03</b><span>Пиксельная кузница</span><small>Pixel Forge</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-04-isometric-portal.html" target="_blank" rel="noopener" aria-label="04 Изометрический портал">
+    <iframe src="variations/loader-04-isometric-portal.html" title="04 Изометрический портал"></iframe>
+  </a>
+  <div class="cap"><b>04</b><span>Изометрический портал</span><small>Isometric Portal</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-05-glass-aurora.html" target="_blank" rel="noopener" aria-label="05 Стеклянная аврора">
+    <iframe src="variations/loader-05-glass-aurora.html" title="05 Стеклянная аврора"></iframe>
+  </a>
+  <div class="cap"><b>05</b><span>Стеклянная аврора</span><small>Glass Aurora</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-06-flame-vortex.html" target="_blank" rel="noopener" aria-label="06 Огненный вихрь">
+    <iframe src="variations/loader-06-flame-vortex.html" title="06 Огненный вихрь"></iframe>
+  </a>
+  <div class="cap"><b>06</b><span>Огненный вихрь</span><small>Flame Vortex</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-07-constellation.html" target="_blank" rel="noopener" aria-label="07 Созвездие">
+    <iframe src="variations/loader-07-constellation.html" title="07 Созвездие"></iframe>
+  </a>
+  <div class="cap"><b>07</b><span>Созвездие</span><small>Constellation</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-08-kinetic-ring.html" target="_blank" rel="noopener" aria-label="08 Кинетическое кольцо">
+    <iframe src="variations/loader-08-kinetic-ring.html" title="08 Кинетическое кольцо"></iframe>
+  </a>
+  <div class="cap"><b>08</b><span>Кинетическое кольцо</span><small>Kinetic Ring</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-09-radar-crt.html" target="_blank" rel="noopener" aria-label="09 Радар CRT">
+    <iframe src="variations/loader-09-radar-crt.html" title="09 Радар CRT"></iframe>
+  </a>
+  <div class="cap"><b>09</b><span>Радар CRT</span><small>Radar CRT</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-10-lowpoly-prism.html" target="_blank" rel="noopener" aria-label="10 Low-Poly призма">
+    <iframe src="variations/loader-10-lowpoly-prism.html" title="10 Low-Poly призма"></iframe>
+  </a>
+  <div class="cap"><b>10</b><span>Low-Poly призма</span><small>Lowpoly Prism</small></div>
+</article>
+</section>
+<footer>Одна палитра — десять характеров · Проверка обновлений...</footer>
+</body></html>
