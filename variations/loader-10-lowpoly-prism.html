@@ -40,8 +40,7 @@ html, body {
   background-color: #1c2444;
   background-image: linear-gradient(to right top, #1c2444, #212250, #2c255b, #3b2965, #4d2e70);
   container-type: size;
-  clip-path: circle(0% at 50% 50%);
-  animation: tv-expand 0.72s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: tv-expand 0.72s cubic-bezier(0.4, 0, 0.2, 1);
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -82,7 +81,7 @@ html, body {
   z-index: 1;
   pointer-events: none;
   transform: translate(-50%, -50%);
-  animation: tv-stage-in 1s cubic-bezier(0.16, 0.84, 0.3, 1) 0.04s both;
+  animation: tv-stage-in 1s cubic-bezier(0.16, 0.84, 0.3, 1) 0.04s backwards;
 }
 
 /* soft amber halo — two independently pulsing layers */
@@ -93,7 +92,6 @@ html, body {
   border-radius: 50%;
   pointer-events: none;
   transform: translate(-50%, -50%);
-  will-change: transform, opacity;
 }
 
 #tv-loader-scene .halo-wide {
@@ -135,7 +133,6 @@ html, body {
     rgba(20, 22, 50, 0.64) 0%,
     rgba(28, 36, 68, 0.34) 42%,
     rgba(28, 36, 68, 0) 74%);
-  filter: blur(calc(var(--orb) * 0.012));
   animation: tv-shadow-pulse 7.4s ease-in-out infinite;
 }
 
@@ -168,6 +165,14 @@ html, body {
   overflow: visible;
   opacity: 0.5;
   pointer-events: none;
+  animation: tv-reflect-pulse 7.4s ease-in-out infinite;
+}
+
+#tv-loader-scene .orb-reflect svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
   filter: blur(calc(var(--orb) * 0.011)) saturate(1.15);
   -webkit-mask-image: linear-gradient(to bottom,
     rgba(0, 0, 0, 0.84) 0%,
@@ -181,8 +186,6 @@ html, body {
     rgba(0, 0, 0, 0.26) 44%,
     rgba(0, 0, 0, 0.06) 58%,
     rgba(0, 0, 0, 0) 70%);
-  animation: tv-reflect-pulse 7.4s ease-in-out infinite;
-  will-change: opacity;
 }
 
 /* thin geometric orbit ring: far half behind the orb, near half in front */
@@ -191,48 +194,53 @@ html, body {
   left: -35%;
   top: -35%;
   width: 170%;
-  height: 170%;
-  overflow: visible;
+  height: 85%;
+  overflow: hidden;
   pointer-events: none;
-  transform-origin: 50% 50%;
   animation: tv-ring-sway 11s ease-in-out infinite alternate;
-  will-change: transform;
 }
 
 #tv-loader-scene .ring-back {
   z-index: 4;
+  transform-origin: center bottom;
   opacity: 0.82;
 }
 
 #tv-loader-scene .ring-front {
   z-index: 6;
+  top: 50%;
+  transform-origin: center top;
   opacity: 1;
 }
 
-#tv-loader-scene .ring-base,
-#tv-loader-scene .ring-glow,
-#tv-loader-scene .ring-comet {
-  fill: none;
-  stroke-linecap: round;
+#tv-loader-scene .orbit-plane {
+  position: absolute;
+  width: 100%;
+  height: 200%;
+  transform: rotate(-24deg);
 }
-
-#tv-loader-scene .ring-base {
-  stroke-width: 0.82;
-  opacity: 0.62;
+#tv-loader-scene .ring-front .orbit-plane { top: -100%; }
+#tv-loader-scene .orbit-plane svg { width: 100%; height: 100%; }
+#tv-loader-scene .ring-base { fill: none; stroke-width: .82; opacity: .62; }
+#tv-loader-scene .ring-mask {
+  position: absolute;
+  inset: 32% 3%;
+  overflow: hidden;
+  /* The stationary ellipse carries the soft edge; only the sectors move. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-94 -36 188 72' preserveAspectRatio='none' fill='none' stroke='white'%3E%3Cfilter id='blur' x='-7%25' y='-25%25' width='114%25' height='150%25'%3E%3CfeGaussianBlur stdDeviation='2.8'/%3E%3C/filter%3E%3Cellipse rx='82' ry='23' stroke-width='5' opacity='.82' filter='url(%23blur)'/%3E%3Cellipse rx='82' ry='23' stroke-width='1.75'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-
-#tv-loader-scene .ring-glow {
-  stroke-width: 5;
-  opacity: 0.82;
-  stroke-dasharray: 26 124;
-  animation: tv-ring-dash 7.4s linear infinite;
-}
-
-#tv-loader-scene .ring-comet {
-  stroke-width: 1.75;
-  opacity: 1;
-  stroke-dasharray: 26 124;
-  animation: tv-ring-dash 7.4s linear infinite;
+#tv-loader-scene .ring-sweep {
+  position: absolute;
+  width: 136%;
+  aspect-ratio: 1;
+  left: -18%;
+  top: 50%;
+  margin-top: -68%;
+  background: conic-gradient(transparent 36deg, #fc8912 53deg 127deg,
+    transparent 144deg 216deg, #fc8912 233deg 307deg, transparent 324deg);
+  /* 23 / 82 projects the rotating sectors onto the ellipse. */
+  transform: scaleY(.280488) rotate(22.655deg) scaleY(0.41739);
+  animation: tv-ring-sweep 7.4s linear infinite;
 }
 
 #tv-loader-scene .ring-node {
@@ -253,7 +261,6 @@ html, body {
   z-index: 5;
   transform-origin: 50% 50%;
   animation: tv-orb-bob 7.4s ease-in-out infinite;
-  will-change: transform;
 }
 
 #tv-loader-scene .orb-svg {
@@ -275,11 +282,9 @@ html, body {
 #tv-loader-scene .orb-glint {
   opacity: 0;
   animation: tv-facet-glint var(--gd) ease-in-out var(--gdl) infinite;
-  will-change: opacity;
 }
 
-#tv-loader-scene .orb-edgeglow,
-#tv-loader-scene .orb-hullglow {
+#tv-loader-scene .orb-glow {
   fill: none;
   stroke: #fc8912;
   stroke-linecap: round;
@@ -288,8 +293,6 @@ html, body {
   animation: tv-edge-glow 4.2s ease-in-out infinite;
 }
 
-#tv-loader-scene .orb-edgeglow { stroke-width: 3; }
-#tv-loader-scene .orb-hullglow { stroke-width: 3.4; opacity: 0.8; }
 
 #tv-loader-scene .orb-wire {
   fill: none;
@@ -335,7 +338,6 @@ html, body {
   height: 100%;
   transform: rotate(var(--rot));
   animation: tv-shard-drift var(--dur) ease-in-out var(--delay) infinite;
-  will-change: transform;
 }
 
 #tv-loader-scene .shard-spin {
@@ -343,7 +345,6 @@ html, body {
   width: 100%;
   height: 100%;
   animation: tv-shard-tumble var(--spin) linear var(--sdelay) var(--sdir, normal) infinite;
-  will-change: transform;
 }
 
 #tv-loader-scene .shard svg {
@@ -351,7 +352,6 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 calc(var(--orb) * 0.012) rgba(252, 137, 18, 0.4));
 }
 
 /* amber dust motes */
@@ -368,7 +368,6 @@ html, body {
   opacity: 0;
   pointer-events: none;
   animation: tv-mote-rise var(--dur) linear var(--delay) infinite;
-  will-change: transform, opacity;
 }
 
 /* tiny specular sparkles */
@@ -387,8 +386,8 @@ html, body {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
   opacity: 0.9;
-  filter: drop-shadow(0 0 calc(var(--orb) * 0.014) rgba(252, 137, 18, 0.85));
   animation: tv-spark-twinkle var(--sd) ease-in-out var(--sdl) infinite;
 }
 
@@ -414,9 +413,8 @@ html, body {
   text-shadow: 0 0 calc(var(--orb) * 0.045) rgba(190, 184, 224, 0.22);
   opacity: 1;
   animation:
-    tv-info-in 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) 0.28s both,
+    tv-info-in 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) 0.28s backwards,
     tv-info-breathe 4.2s ease-in-out 1.2s infinite;
-  will-change: opacity;
 }
 
 /* ------------------------------------------------------------------ */
@@ -445,8 +443,8 @@ html, body {
 }
 
 @keyframes tv-info-breathe {
-  0%, 100% { opacity: 0.86; text-shadow: 0 0 calc(var(--orb) * 0.035) rgba(190, 184, 224, 0.16); }
-  50% { opacity: 1; text-shadow: 0 0 calc(var(--orb) * 0.07) rgba(190, 184, 224, 0.34); }
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
 }
 
 @keyframes tv-halo-wide {
@@ -479,9 +477,110 @@ html, body {
   100% { transform: rotate(2.4deg) scale(1.018); }
 }
 
-@keyframes tv-ring-dash {
-  0% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -300; }
+/* Arc-length samples for the 82:23 ellipse. Rotate the bisector of each
+   26/300 arc and scale the wedge to keep the two endpoints on pace. */
+@keyframes tv-ring-sweep {
+  0% { transform: scaleY(.280488) rotate(22.655deg) scaleY(0.41739); }
+  1% { transform: scaleY(.280488) rotate(28.565deg) scaleY(0.36466); }
+  2% { transform: scaleY(.280488) rotate(33.740deg) scaleY(0.32531); }
+  3% { transform: scaleY(.280488) rotate(38.250deg) scaleY(0.29716); }
+  4% { transform: scaleY(.280488) rotate(42.295deg) scaleY(0.27648); }
+  5% { transform: scaleY(.280488) rotate(46.010deg) scaleY(0.26048); }
+  6% { transform: scaleY(.280488) rotate(49.485deg) scaleY(0.24775); }
+  7% { transform: scaleY(.280488) rotate(52.770deg) scaleY(0.23750); }
+  8% { transform: scaleY(.280488) rotate(55.915deg) scaleY(0.22894); }
+  9% { transform: scaleY(.280488) rotate(58.930deg) scaleY(0.22188); }
+  10% { transform: scaleY(.280488) rotate(61.855deg) scaleY(0.21593); }
+  11% { transform: scaleY(.280488) rotate(64.700deg) scaleY(0.21092); }
+  12% { transform: scaleY(.280488) rotate(67.470deg) scaleY(0.20673); }
+  13% { transform: scaleY(.280488) rotate(70.195deg) scaleY(0.20318); }
+  14% { transform: scaleY(.280488) rotate(72.865deg) scaleY(0.20009); }
+  15% { transform: scaleY(.280488) rotate(75.495deg) scaleY(0.19773); }
+  16% { transform: scaleY(.280488) rotate(78.100deg) scaleY(0.19565); }
+  17% { transform: scaleY(.280488) rotate(80.680deg) scaleY(0.19420); }
+  18% { transform: scaleY(.280488) rotate(83.235deg) scaleY(0.19302); }
+  19% { transform: scaleY(.280488) rotate(85.780deg) scaleY(0.19221); }
+  20% { transform: scaleY(.280488) rotate(88.315deg) scaleY(0.19176); }
+  21% { transform: scaleY(.280488) rotate(90.850deg) scaleY(0.19166); }
+  22% { transform: scaleY(.280488) rotate(93.380deg) scaleY(0.19203); }
+  23% { transform: scaleY(.280488) rotate(95.925deg) scaleY(0.19266); }
+  24% { transform: scaleY(.280488) rotate(98.475deg) scaleY(0.19375); }
+  25% { transform: scaleY(.280488) rotate(101.045deg) scaleY(0.19520); }
+  26% { transform: scaleY(.280488) rotate(103.645deg) scaleY(0.19701); }
+  27% { transform: scaleY(.280488) rotate(106.260deg) scaleY(0.19928); }
+  28% { transform: scaleY(.280488) rotate(108.925deg) scaleY(0.20209); }
+  29% { transform: scaleY(.280488) rotate(111.620deg) scaleY(0.20545); }
+  30% { transform: scaleY(.280488) rotate(114.380deg) scaleY(0.20946); }
+  31% { transform: scaleY(.280488) rotate(117.200deg) scaleY(0.21420); }
+  32% { transform: scaleY(.280488) rotate(120.095deg) scaleY(0.21977); }
+  33% { transform: scaleY(.280488) rotate(123.080deg) scaleY(0.22646); }
+  34% { transform: scaleY(.280488) rotate(126.175deg) scaleY(0.23446); }
+  35% { transform: scaleY(.280488) rotate(129.415deg) scaleY(0.24405); }
+  36% { transform: scaleY(.280488) rotate(132.815deg) scaleY(0.25592); }
+  37% { transform: scaleY(.280488) rotate(136.445deg) scaleY(0.27066); }
+  38% { transform: scaleY(.280488) rotate(140.370deg) scaleY(0.28958); }
+  39% { transform: scaleY(.280488) rotate(144.700deg) scaleY(0.31492); }
+  40% { transform: scaleY(.280488) rotate(149.630deg) scaleY(0.35000); }
+  41% { transform: scaleY(.280488) rotate(155.325deg) scaleY(0.39866); }
+  42% { transform: scaleY(.280488) rotate(161.400deg) scaleY(0.45383); }
+  43% { transform: scaleY(.280488) rotate(167.040deg) scaleY(0.49727); }
+  44% { transform: scaleY(.280488) rotate(172.125deg) scaleY(0.52468); }
+  45% { transform: scaleY(.280488) rotate(176.900deg) scaleY(0.53844); }
+  46% { transform: scaleY(.280488) rotate(181.555deg) scaleY(0.54036); }
+  47% { transform: scaleY(.280488) rotate(186.265deg) scaleY(0.53070); }
+  48% { transform: scaleY(.280488) rotate(191.225deg) scaleY(0.50810); }
+  49% { transform: scaleY(.280488) rotate(196.660deg) scaleY(0.47014); }
+  50% { transform: scaleY(.280488) rotate(202.655deg) scaleY(0.41739); }
+  51% { transform: scaleY(.280488) rotate(208.565deg) scaleY(0.36466); }
+  52% { transform: scaleY(.280488) rotate(213.740deg) scaleY(0.32531); }
+  53% { transform: scaleY(.280488) rotate(218.250deg) scaleY(0.29716); }
+  54% { transform: scaleY(.280488) rotate(222.295deg) scaleY(0.27648); }
+  55% { transform: scaleY(.280488) rotate(226.010deg) scaleY(0.26048); }
+  56% { transform: scaleY(.280488) rotate(229.485deg) scaleY(0.24775); }
+  57% { transform: scaleY(.280488) rotate(232.770deg) scaleY(0.23750); }
+  58% { transform: scaleY(.280488) rotate(235.915deg) scaleY(0.22894); }
+  59% { transform: scaleY(.280488) rotate(238.930deg) scaleY(0.22188); }
+  60% { transform: scaleY(.280488) rotate(241.855deg) scaleY(0.21593); }
+  61% { transform: scaleY(.280488) rotate(244.700deg) scaleY(0.21092); }
+  62% { transform: scaleY(.280488) rotate(247.470deg) scaleY(0.20673); }
+  63% { transform: scaleY(.280488) rotate(250.195deg) scaleY(0.20318); }
+  64% { transform: scaleY(.280488) rotate(252.865deg) scaleY(0.20009); }
+  65% { transform: scaleY(.280488) rotate(255.495deg) scaleY(0.19773); }
+  66% { transform: scaleY(.280488) rotate(258.100deg) scaleY(0.19565); }
+  67% { transform: scaleY(.280488) rotate(260.680deg) scaleY(0.19420); }
+  68% { transform: scaleY(.280488) rotate(263.235deg) scaleY(0.19302); }
+  69% { transform: scaleY(.280488) rotate(265.780deg) scaleY(0.19221); }
+  70% { transform: scaleY(.280488) rotate(268.315deg) scaleY(0.19176); }
+  71% { transform: scaleY(.280488) rotate(270.850deg) scaleY(0.19166); }
+  72% { transform: scaleY(.280488) rotate(273.380deg) scaleY(0.19203); }
+  73% { transform: scaleY(.280488) rotate(275.925deg) scaleY(0.19266); }
+  74% { transform: scaleY(.280488) rotate(278.475deg) scaleY(0.19375); }
+  75% { transform: scaleY(.280488) rotate(281.045deg) scaleY(0.19520); }
+  76% { transform: scaleY(.280488) rotate(283.645deg) scaleY(0.19701); }
+  77% { transform: scaleY(.280488) rotate(286.260deg) scaleY(0.19928); }
+  78% { transform: scaleY(.280488) rotate(288.925deg) scaleY(0.20209); }
+  79% { transform: scaleY(.280488) rotate(291.620deg) scaleY(0.20545); }
+  80% { transform: scaleY(.280488) rotate(294.380deg) scaleY(0.20946); }
+  81% { transform: scaleY(.280488) rotate(297.200deg) scaleY(0.21420); }
+  82% { transform: scaleY(.280488) rotate(300.095deg) scaleY(0.21977); }
+  83% { transform: scaleY(.280488) rotate(303.080deg) scaleY(0.22646); }
+  84% { transform: scaleY(.280488) rotate(306.175deg) scaleY(0.23446); }
+  85% { transform: scaleY(.280488) rotate(309.415deg) scaleY(0.24405); }
+  86% { transform: scaleY(.280488) rotate(312.815deg) scaleY(0.25592); }
+  87% { transform: scaleY(.280488) rotate(316.445deg) scaleY(0.27066); }
+  88% { transform: scaleY(.280488) rotate(320.370deg) scaleY(0.28958); }
+  89% { transform: scaleY(.280488) rotate(324.700deg) scaleY(0.31492); }
+  90% { transform: scaleY(.280488) rotate(329.630deg) scaleY(0.35000); }
+  91% { transform: scaleY(.280488) rotate(335.325deg) scaleY(0.39866); }
+  92% { transform: scaleY(.280488) rotate(341.400deg) scaleY(0.45383); }
+  93% { transform: scaleY(.280488) rotate(347.040deg) scaleY(0.49727); }
+  94% { transform: scaleY(.280488) rotate(352.125deg) scaleY(0.52468); }
+  95% { transform: scaleY(.280488) rotate(356.900deg) scaleY(0.53844); }
+  96% { transform: scaleY(.280488) rotate(361.555deg) scaleY(0.54036); }
+  97% { transform: scaleY(.280488) rotate(366.265deg) scaleY(0.53070); }
+  98% { transform: scaleY(.280488) rotate(371.225deg) scaleY(0.50810); }
+  99% { transform: scaleY(.280488) rotate(376.660deg) scaleY(0.47014); }
+  100% { transform: scaleY(.280488) rotate(382.655deg) scaleY(0.41739); }
 }
 
 @keyframes tv-ring-node {
@@ -578,19 +677,14 @@ html, body {
     transform: rotate(var(--rot));
   }
 
-  #tv-loader-scene .ring-comet,
-  #tv-loader-scene .ring-glow {
-    stroke-dashoffset: 0;
-  }
-
   #tv-loader-scene .orb-reflect {
     opacity: 0.48;
     transform: none;
   }
 
-  #tv-loader-scene .orb-edgeglow {
-    opacity: 0.66;
-  }
+  #tv-loader-scene .orb-glow { opacity: 1; }
+  #tv-loader-scene .orb-edgeglow { opacity: 0.66; }
+  #tv-loader-scene .orb-hullglow { opacity: 0.8; }
 
   #tv-loader-scene .mote {
     opacity: 0;
@@ -637,14 +731,27 @@ html, body {
       <stop offset="0" stop-color="#fff1d4" stop-opacity="0.9"/>
       <stop offset="1" stop-color="#ffc45c" stop-opacity="0"/>
     </linearGradient>
-    <symbol id="tv-shard-art" viewBox="0 0 64 48">
+    <radialGradient id="sparkHalo">
+      <stop stop-color="#fc8912" stop-opacity=".32"/>
+      <stop offset=".35" stop-color="#fc8912" stop-opacity=".19"/>
+      <stop offset=".7" stop-color="#fc8912" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#fc8912" stop-opacity="0"/>
+    </radialGradient>
+    <path id="shardOutline" d="M63 5L47 14L17 5L2 24L21 35L48 45Z"/>
+    <symbol id="tv-shard-art" viewBox="0 0 64 48" overflow="visible">
+      <g fill="none" stroke="#fc8912" stroke-linejoin="round">
+        <use href="#shardOutline" stroke-width="16" opacity=".018"/>
+        <use href="#shardOutline" stroke-width="10" opacity=".045"/>
+        <use href="#shardOutline" stroke-width="6" opacity=".075"/>
+        <use href="#shardOutline" stroke-width="3" opacity=".09"/>
+      </g>
       <polygon points="63,5 47,14 37,24" fill="url(#shA)"/>
       <polygon points="47,14 17,5 37,24" fill="url(#shB)"/>
       <polygon points="17,5 2,24 37,24" fill="url(#shC)"/>
       <polygon points="2,24 21,35 37,24" fill="url(#shD)"/>
       <polygon points="21,35 48,45 37,24" fill="url(#shE)"/>
       <polygon points="48,45 63,5 37,24" fill="url(#shF)"/>
-      <path d="M63 5L47 14L17 5L2 24L21 35L48 45Z" fill="none" stroke="#ffd88e" stroke-width="0.85" stroke-linejoin="round" opacity="0.92"/>
+      <use href="#shardOutline" fill="none" stroke="#ffd88e" stroke-width="0.85" stroke-linejoin="round" opacity="0.92"/>
       <path d="M37 24L63 5M37 24L47 14M37 24L17 5M37 24L2 24M37 24L21 35M37 24L48 45" fill="none" stroke="#ffe3a7" stroke-width="0.6" stroke-linecap="round" opacity="0.72"/>
       <polygon points="63,5 47,14 37,24" fill="url(#shGlint)" opacity="0.72"/>
     </symbol>
@@ -660,7 +767,8 @@ html, body {
       <div class="orb-shadow"></div>
       <div class="orb-floor"></div>
 
-      <svg class="orb-reflect" viewBox="-100 96 200 70" aria-hidden="true" focusable="false">
+      <div class="orb-reflect">
+      <svg viewBox="-100 96 200 70" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="rf0" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#fc8912"/>
@@ -718,36 +826,31 @@ html, body {
     <polygon points="26.1,-89.84 70.9,-62.68 61.45,-52.96" fill="url(#rf2)"/>
         </g>
       </svg>
+      </div>
 
-<svg class="tv-ring ring-back" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="ringGrad-back" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#f7b23b"/>
-        <stop offset=".48" stop-color="#fc8912"/>
-        <stop offset="1" stop-color="#c04d12"/>
-      </linearGradient>
-      <filter id="ringBlur-back" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB">
-        <feGaussianBlur stdDeviation="2.8"/>
-      </filter>
-      <clipPath id="ringClip-back"><rect x="-140" y="-140" width="280" height="140"/></clipPath>
-    </defs>
-    <g clip-path="url(#ringClip-back)">
-      <g transform="rotate(-24)">
-        <ellipse class="ring-base" cx="0" cy="0" rx="82" ry="23" pathLength="300" fill="none" stroke="url(#ringGrad-back)"/>
-        <ellipse class="ring-glow" cx="0" cy="0" rx="82" ry="23" pathLength="300" fill="none" stroke="url(#ringGrad-back)" filter="url(#ringBlur-back)"/>
-        <ellipse class="ring-comet" cx="0" cy="0" rx="82" ry="23" pathLength="300" fill="none" stroke="url(#ringGrad-back)"/>
-        <circle class="ring-node" cx="50.5" cy="18.13" r="1.05"/>
-        <circle class="ring-node ring-node--2" cx="-78.0" cy="-7.11" r="0.8"/>
-        <circle class="ring-node ring-node--3" cx="30.74" cy="-20.86" r="0.68"/>
-      </g>
-    </g>
-  </svg>
+      <div class="tv-ring ring-back">
+        <div class="orbit-plane">
+          <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f7b23b"/>
+                <stop offset=".48" stop-color="#fc8912"/>
+                <stop offset="1" stop-color="#c04d12"/>
+              </linearGradient>
+              <ellipse id="orbit" rx="82" ry="23"/>
+            </defs>
+            <use class="ring-base" href="#orbit" stroke="url(#ringGrad)"/>
+            <circle class="ring-node" cx="50.5" cy="18.13" r="1.05"/>
+            <circle class="ring-node ring-node--3" cx="30.74" cy="-20.86" r="0.68"/>
+          </svg>
+          <div class="ring-mask"><div class="ring-sweep"></div></div>
+        </div>
+      </div>
 
       <div class="orb-rig">
         <svg class="orb-svg" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
 <defs>
     <clipPath id="orbClip"><polygon points="-87.88,20.6 -85.53,-29.84 -59.56,-70.96 -17.72,-89.86 26.1,-89.84 70.9,-62.68 88.97,-20.85 88.73,30.96 59.8,71.25 17.46,88.54 -25.98,89.43 -70.74,62.54"/></clipPath>
-    <filter id="orbBlur" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.35"/></filter>
     <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7b3"/><stop offset=".34" stop-color="#f7b23b"/><stop offset=".72" stop-color="#fc8912"/><stop offset="1" stop-color="#c04d12"/></linearGradient>
     <linearGradient id="orbShade" x1=".16" y1=".06" x2=".86" y2=".98"><stop offset="0" stop-color="#38193a" stop-opacity="0"/><stop offset=".52" stop-color="#38193a" stop-opacity="0"/><stop offset=".8" stop-color="#34203c" stop-opacity=".22"/><stop offset="1" stop-color="#2c1c40" stop-opacity=".56"/></linearGradient>
     <radialGradient id="orbSpec" cx=".42" cy=".38" r=".55"><stop offset="0" stop-color="#ffe8b5" stop-opacity=".62"/><stop offset=".36" stop-color="#ffc66c" stop-opacity=".27"/><stop offset=".72" stop-color="#ffb04a" stop-opacity=".05"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
@@ -881,37 +984,46 @@ html, body {
   <polygon class="orb-glint" points="61.45,-52.96 70.9,-62.68 88.97,-20.85" fill="url(#orbGlint)" style="--gd:5.69s;--gdl:-5.42s;--gp:0.37"/>
   <polygon class="orb-glint" points="26.1,-89.84 70.9,-62.68 61.45,-52.96" fill="url(#orbGlint)" style="--gd:7.30s;--gdl:-5.43s;--gp:0.35"/>
 </g>
-<path class="orb-edgeglow" d="M-17.72 -89.86L-59.56 -70.96 M14.16 -69.11L26.1 -89.84 M-59.56 -70.96L-28.1 -83.16 M-28.1 -83.16L14.16 -69.11 M61.45 -52.96L14.16 -69.11 M-59.56 -70.96L-68.9 -43.08 M-27.2 -41.61L14.16 -69.11 M-85.53 -29.84L-59.56 -70.96 M27.65 -22.28L14.16 -69.11 M70.9 -62.68L88.97 -20.85 M88.97 -20.85L61.45 -52.96 M-68.9 -43.08L-58.78 -2.53 M-58.78 -2.53L-27.2 -41.61 M88.97 -20.85L70.48 5.22 M-87.88 20.6L-85.53 -29.84 M32.51 29.31L27.65 -22.28 M-58.78 -2.53L-84.93 10.43 M88.73 30.96L88.97 -20.85 M-15.63 15.97L-58.78 -2.53 M-84.93 10.43L-87.88 20.6 M70.48 5.22L32.51 29.31 M-58.78 -2.53L-52.02 47.3 M32.51 29.31L-15.63 15.97 M-70.74 62.54L-87.88 20.6 M32.51 29.31L54.49 59.4 M1.62 67.47L32.51 29.31 M59.8 71.25L88.73 30.96 M-52.02 47.3L-29.82 83.04 M54.49 59.4L59.8 71.25 M-29.82 83.04L-70.74 62.54 M-29.82 83.04L1.62 67.47 M59.8 71.25L17.46 88.54 M17.46 88.54L-29.82 83.04 M-25.98 89.43L-29.82 83.04" filter="url(#orbBlur)"/>
-<path class="orb-hullglow" d="M-87.88 20.6L-85.53 -29.84L-59.56 -70.96L-17.72 -89.86L26.1 -89.84L70.9 -62.68L88.97 -20.85L88.73 30.96L59.8 71.25L17.46 88.54L-25.98 89.43L-70.74 62.54Z" filter="url(#orbBlur)"/>
+<!-- Static strokes approximate the Gaussian profile. Pulse the composite once. -->
+<g class="orb-glow">
+<g class="orb-edgeglow">
+  <defs><path id="orb-edgeglow-path" d="M-17.72 -89.86L-59.56 -70.96 M14.16 -69.11L26.1 -89.84 M-59.56 -70.96L-28.1 -83.16 M-28.1 -83.16L14.16 -69.11 M61.45 -52.96L14.16 -69.11 M-59.56 -70.96L-68.9 -43.08 M-27.2 -41.61L14.16 -69.11 M-85.53 -29.84L-59.56 -70.96 M27.65 -22.28L14.16 -69.11 M70.9 -62.68L88.97 -20.85 M88.97 -20.85L61.45 -52.96 M-68.9 -43.08L-58.78 -2.53 M-58.78 -2.53L-27.2 -41.61 M88.97 -20.85L70.48 5.22 M-87.88 20.6L-85.53 -29.84 M32.51 29.31L27.65 -22.28 M-58.78 -2.53L-84.93 10.43 M88.73 30.96L88.97 -20.85 M-15.63 15.97L-58.78 -2.53 M-84.93 10.43L-87.88 20.6 M70.48 5.22L32.51 29.31 M-58.78 -2.53L-52.02 47.3 M32.51 29.31L-15.63 15.97 M-70.74 62.54L-87.88 20.6 M32.51 29.31L54.49 59.4 M1.62 67.47L32.51 29.31 M59.8 71.25L88.73 30.96 M-52.02 47.3L-29.82 83.04 M54.49 59.4L59.8 71.25 M-29.82 83.04L-70.74 62.54 M-29.82 83.04L1.62 67.47 M59.8 71.25L17.46 88.54 M17.46 88.54L-29.82 83.04 M-25.98 89.43L-29.82 83.04"/></defs>
+  <use href="#orb-edgeglow-path" stroke-width="16" opacity="0.0053"/>
+  <use href="#orb-edgeglow-path" stroke-width="14" opacity="0.0111"/>
+  <use href="#orb-edgeglow-path" stroke-width="12" opacity="0.0270"/>
+  <use href="#orb-edgeglow-path" stroke-width="10" opacity="0.0550"/>
+  <use href="#orb-edgeglow-path" stroke-width="8" opacity="0.0941"/>
+  <use href="#orb-edgeglow-path" stroke-width="6" opacity="0.1345"/>
+  <use href="#orb-edgeglow-path" stroke-width="4" opacity="0.1527"/>
+  <use href="#orb-edgeglow-path" stroke-width="2" opacity="0.1136"/>
+</g>
+<g class="orb-hullglow">
+  <defs><path id="orb-hullglow-path" d="M-87.88 20.6L-85.53 -29.84L-59.56 -70.96L-17.72 -89.86L26.1 -89.84L70.9 -62.68L88.97 -20.85L88.73 30.96L59.8 71.25L17.46 88.54L-25.98 89.43L-70.74 62.54Z"/></defs>
+  <use href="#orb-hullglow-path" stroke-width="16" opacity="0.0067"/>
+  <use href="#orb-hullglow-path" stroke-width="14" opacity="0.0137"/>
+  <use href="#orb-hullglow-path" stroke-width="12" opacity="0.0322"/>
+  <use href="#orb-hullglow-path" stroke-width="10" opacity="0.0640"/>
+  <use href="#orb-hullglow-path" stroke-width="8" opacity="0.1080"/>
+  <use href="#orb-hullglow-path" stroke-width="6" opacity="0.1534"/>
+  <use href="#orb-hullglow-path" stroke-width="4" opacity="0.1752"/>
+  <use href="#orb-hullglow-path" stroke-width="2" opacity="0.1327"/>
+</g>
+</g>
 <path class="orb-wire orb-wire--minor" d="M26.1 -89.84L-17.72 -89.86 M-17.72 -89.86L-28.1 -83.16 M-28.1 -83.16L26.1 -89.84 M26.1 -89.84L70.9 -62.68 M61.45 -52.96L26.1 -89.84 M-28.1 -83.16L-68.9 -43.08 M-27.2 -41.61L-28.1 -83.16 M70.9 -62.68L61.45 -52.96 M-68.9 -43.08L-27.2 -41.61 M27.65 -22.28L61.45 -52.96 M-85.53 -29.84L-68.9 -43.08 M-27.2 -41.61L27.65 -22.28 M61.45 -52.96L70.48 5.22 M-68.9 -43.08L-84.93 10.43 M-15.63 15.97L-27.2 -41.61 M-84.93 10.43L-85.53 -29.84 M70.48 5.22L27.65 -22.28 M27.65 -22.28L-15.63 15.97 M88.73 30.96L70.48 5.22 M-84.93 10.43L-52.02 47.3 M-15.63 15.97L-52.02 47.3 M70.48 5.22L54.49 59.4 M-70.74 62.54L-84.93 10.43 M1.62 67.47L-15.63 15.97 M54.49 59.4L88.73 30.96 M-52.02 47.3L-70.74 62.54 M-52.02 47.3L1.62 67.47 M1.62 67.47L54.49 59.4 M54.49 59.4L17.46 88.54 M-70.74 62.54L-25.98 89.43 M17.46 88.54L1.62 67.47 M17.46 88.54L-25.98 89.43"/>
 <path class="orb-wire orb-wire--major" d="M-17.72 -89.86L-59.56 -70.96 M14.16 -69.11L26.1 -89.84 M-59.56 -70.96L-28.1 -83.16 M-28.1 -83.16L14.16 -69.11 M61.45 -52.96L14.16 -69.11 M-59.56 -70.96L-68.9 -43.08 M-27.2 -41.61L14.16 -69.11 M-85.53 -29.84L-59.56 -70.96 M27.65 -22.28L14.16 -69.11 M70.9 -62.68L88.97 -20.85 M88.97 -20.85L61.45 -52.96 M-68.9 -43.08L-58.78 -2.53 M-58.78 -2.53L-27.2 -41.61 M88.97 -20.85L70.48 5.22 M-87.88 20.6L-85.53 -29.84 M32.51 29.31L27.65 -22.28 M-58.78 -2.53L-84.93 10.43 M88.73 30.96L88.97 -20.85 M-15.63 15.97L-58.78 -2.53 M-84.93 10.43L-87.88 20.6 M70.48 5.22L32.51 29.31 M-58.78 -2.53L-52.02 47.3 M32.51 29.31L-15.63 15.97 M-70.74 62.54L-87.88 20.6 M32.51 29.31L54.49 59.4 M1.62 67.47L32.51 29.31 M59.8 71.25L88.73 30.96 M-52.02 47.3L-29.82 83.04 M54.49 59.4L59.8 71.25 M-29.82 83.04L-70.74 62.54 M-29.82 83.04L1.62 67.47 M59.8 71.25L17.46 88.54 M17.46 88.54L-29.82 83.04 M-25.98 89.43L-29.82 83.04"/>
 <path class="orb-hull" d="M-87.88 20.6L-85.53 -29.84L-59.56 -70.96L-17.72 -89.86L26.1 -89.84L70.9 -62.68L88.97 -20.85L88.73 30.96L59.8 71.25L17.46 88.54L-25.98 89.43L-70.74 62.54Z"/>
         </svg>
       </div>
 
-<svg class="tv-ring ring-front" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="ringGrad-front" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#f7b23b"/>
-        <stop offset=".48" stop-color="#fc8912"/>
-        <stop offset="1" stop-color="#c04d12"/>
-      </linearGradient>
-      <filter id="ringBlur-front" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB">
-        <feGaussianBlur stdDeviation="2.8"/>
-      </filter>
-      <clipPath id="ringClip-front"><rect x="-140" y="0" width="280" height="140"/></clipPath>
-    </defs>
-    <g clip-path="url(#ringClip-front)">
-      <g transform="rotate(-24)">
-        <ellipse class="ring-base" cx="0" cy="0" rx="82" ry="23" pathLength="300" fill="none" stroke="url(#ringGrad-front)"/>
-        <ellipse class="ring-glow" cx="0" cy="0" rx="82" ry="23" pathLength="300" fill="none" stroke="url(#ringGrad-front)" filter="url(#ringBlur-front)"/>
-        <ellipse class="ring-comet" cx="0" cy="0" rx="82" ry="23" pathLength="300" fill="none" stroke="url(#ringGrad-front)"/>
-        <circle class="ring-node" cx="50.5" cy="18.13" r="1.05"/>
-        <circle class="ring-node ring-node--2" cx="-78.0" cy="-7.11" r="0.8"/>
-        <circle class="ring-node ring-node--3" cx="30.74" cy="-20.86" r="0.68"/>
-      </g>
-    </g>
-  </svg>
+      <div class="tv-ring ring-front">
+        <div class="orbit-plane">
+          <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+            <use class="ring-base" href="#orbit" stroke="url(#ringGrad)"/>
+            <circle class="ring-node ring-node--2" cx="-78.0" cy="-7.11" r="0.8"/>
+          </svg>
+          <div class="ring-mask"><div class="ring-sweep"></div></div>
+        </div>
+      </div>
 
       <!-- orbiting crystal shards -->
       <span class="shard s1" style="--x:0.42;--y:-0.50;--w:0.30;--rot:-32deg;--dx:-0.055;--dy:-0.05;--arot:7deg;--dur:9.6s;--delay:-2.2s;--spin:26s;--sdelay:-5s;">
@@ -950,16 +1062,16 @@ html, body {
 
       <!-- glints on rim and ring -->
       <span class="spark sp1" style="--x:-0.43;--y:-0.25;--s:0.052;--sd:4.2s;--sdl:-1.2s;">
-        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><circle r="25" fill="url(#sparkHalo)"/><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
       </span>
       <span class="spark sp2" style="--x:0.48;--y:-0.24;--s:0.044;--sd:5s;--sdl:-2.7s;">
-        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><circle r="25" fill="url(#sparkHalo)"/><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
       </span>
       <span class="spark sp3" style="--x:-0.52;--y:0.20;--s:0.036;--sd:4.6s;--sdl:-0.5s;">
-        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><circle r="25" fill="url(#sparkHalo)"/><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
       </span>
       <span class="spark sp4" style="--x:0.17;--y:-0.50;--s:0.03;--sd:5.4s;--sdl:-3.4s;">
-        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
+        <svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><circle r="25" fill="url(#sparkHalo)"/><path d="M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z" fill="#ffe8b5"/></svg>
       </span>
     </div>
 
