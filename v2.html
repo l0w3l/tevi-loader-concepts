@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerraViallusion — Loader Concepts Vol. 2</title>
+<style>
+html,body{margin:0;padding:0;background:#141a34;color:#beb8e0;font-family:'Segoe UI',system-ui,sans-serif;}
+body{min-height:100vh;background:
+ radial-gradient(ellipse 60% 32% at 50% 0%,rgba(252,137,18,.14),transparent 70%),
+ linear-gradient(160deg,#1c2444,#212250 35%,#2c255b 65%,#3b2965 85%,#4d2e70);padding:36px 26px 60px;box-sizing:border-box;}
+header{max-width:1800px;margin:0 auto 30px;text-align:center;}
+.kicker{font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:#f7b23b;}
+.kicker img{width:44px;height:44px;image-rendering:pixelated;vertical-align:middle;margin-right:12px;filter:drop-shadow(0 0 14px rgba(252,137,18,.45));}
+h1{margin:10px 0 8px;font-size:clamp(26px,3.4vw,46px);line-height:1.05;color:#beb8e0;letter-spacing:.01em;}
+h1 em{font-style:normal;color:#f7b23b;}
+.sub{color:rgba(190,184,224,.78);font-size:clamp(14px,1.4vw,18px);}
+.actions{margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn{display:inline-block;padding:11px 24px;border-radius:999px;border:2px solid rgba(247,178,59,.6);background:rgba(28,36,68,.5);color:#f7b23b;text-decoration:none;font-size:14px;letter-spacing:.06em;box-shadow:0 0 22px rgba(252,137,18,.16);transition:background .2s ease,box-shadow .2s ease;}
+.btn:hover{background:rgba(252,137,18,.16);box-shadow:0 0 26px rgba(252,137,18,.35);}
+.btn.ghost{border-color:rgba(190,184,224,.35);color:#beb8e0;}
+.grid{max-width:1800px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 20px;}
+.card{min-width:0;}
+.frame{display:block;position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;border:2px solid rgba(247,178,59,.38);box-shadow:0 0 22px rgba(252,137,18,.12),0 16px 32px rgba(8,12,28,.55);background:#1c2444;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;}
+.frame:hover{transform:translateY(-5px);border-color:rgba(247,178,59,.85);box-shadow:0 0 30px rgba(252,137,18,.28),0 20px 40px rgba(8,12,28,.65);}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;display:block;}
+.cap{padding:12px 4px 0;text-align:center;line-height:1.25;}
+.cap b{display:inline-block;color:#f7b23b;font-size:15px;letter-spacing:.08em;margin-right:6px;}
+.cap span{font-size:15px;color:#beb8e0;}
+.cap small{display:block;margin-top:3px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(190,184,224,.5);}
+footer{max-width:1800px;margin:34px auto 0;text-align:center;color:rgba(190,184,224,.5);font-size:12px;letter-spacing:.22em;text-transform:uppercase;}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;} body{padding:24px 12px 40px;}}
+@media (max-width:420px){.grid{grid-template-columns:1fr;}}
+</style></head>
+<body>
+<header><div class="kicker"><img src="data:image/png;base64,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" alt="">TerraViallusion</div><h1>LOADER CONCEPTS <em>VOL. 2</em></h1><div class="sub">Logo Edition · живая галерея · клик по карточке открывает лоадер на весь экран</div>
+<div class="actions"><a class="btn" href="loaders-demo-v2.mp4" target="_blank" rel="noopener">▶ Смотреть демо-видео Vol. 2 (MP4)</a><a class="btn ghost" href="./">← Vol. 1</a><a class="btn ghost" href="concepts/" target="_blank" rel="noopener">Концепт-арты</a></div></header>
+<section class="grid">
+<article class="card">
+  <a class="frame" href="variations/loader-11-logo-orbit.html" target="_blank" rel="noopener" aria-label="11 Лого-орбита">
+    <iframe src="variations/loader-11-logo-orbit.html" title="11 Лого-орбита"></iframe>
+  </a>
+  <div class="cap"><b>11</b><span>Лого-орбита</span><small>Logo Orbit</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-12-pixel-crt.html" target="_blank" rel="noopener" aria-label="12 Пиксельный CRT">
+    <iframe src="variations/loader-12-pixel-crt.html" title="12 Пиксельный CRT"></iframe>
+  </a>
+  <div class="cap"><b>12</b><span>Пиксельный CRT</span><small>Pixel CRT</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-13-pixel-assembly.html" target="_blank" rel="noopener" aria-label="13 Пиксельная сборка">
+    <iframe src="variations/loader-13-pixel-assembly.html" title="13 Пиксельная сборка"></iframe>
+  </a>
+  <div class="cap"><b>13</b><span>Пиксельная сборка</span><small>Pixel Assembly</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-14-solar-halo.html" target="_blank" rel="noopener" aria-label="14 Солярное гало">
+    <iframe src="variations/loader-14-solar-halo.html" title="14 Солярное гало"></iframe>
+  </a>
+  <div class="cap"><b>14</b><span>Солярное гало</span><small>Solar Halo</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-15-arcade-console.html" target="_blank" rel="noopener" aria-label="15 Аркадная консоль">
+    <iframe src="variations/loader-15-arcade-console.html" title="15 Аркадная консоль"></iframe>
+  </a>
+  <div class="cap"><b>15</b><span>Аркадная консоль</span><small>Arcade Console</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-16-amber-waves.html" target="_blank" rel="noopener" aria-label="16 Янтарные волны">
+    <iframe src="variations/loader-16-amber-waves.html" title="16 Янтарные волны"></iframe>
+  </a>
+  <div class="cap"><b>16</b><span>Янтарные волны</span><small>Amber Waves</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-17-badge-emblem.html" target="_blank" rel="noopener" aria-label="17 Эмблема-значок">
+    <iframe src="variations/loader-17-badge-emblem.html" title="17 Эмблема-значок"></iframe>
+  </a>
+  <div class="cap"><b>17</b><span>Эмблема-значок</span><small>Badge Emblem</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-18-warp-tunnel.html" target="_blank" rel="noopener" aria-label="18 Варп-тоннель">
+    <iframe src="variations/loader-18-warp-tunnel.html" title="18 Варп-тоннель"></iframe>
+  </a>
+  <div class="cap"><b>18</b><span>Варп-тоннель</span><small>Warp Tunnel</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-19-energy-circuit.html" target="_blank" rel="noopener" aria-label="19 Энергоцепь">
+    <iframe src="variations/loader-19-energy-circuit.html" title="19 Энергоцепь"></iframe>
+  </a>
+  <div class="cap"><b>19</b><span>Энергоцепь</span><small>Energy Circuit</small></div>
+</article><article class="card">
+  <a class="frame" href="variations/loader-20-tiny-world.html" target="_blank" rel="noopener" aria-label="20 Маленький мир">
+    <iframe src="variations/loader-20-tiny-world.html" title="20 Маленький мир"></iframe>
+  </a>
+  <div class="cap"><b>20</b><span>Маленький мир</span><small>Tiny World</small></div>
+</article>
+</section>
+<footer>Пиксельная планета — десять новых характеров · Проверка обновлений...</footer>
+</body></html>
